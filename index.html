@@ -74,7 +74,9 @@ h2 {
         text-shadow: 0 0 20px #33ff33;
     }
 }
-</style></head><body>
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</head><body>
 <div class="container">
     <h1 class="glow">Common Ciphers Explorer</h1>
     
@@ -104,6 +106,26 @@ h2 {
             <button onclick="atbash()">Encrypt/Decrypt</button>
         </div>
         <div class="output" id="atbash-output"></div>
+    </div>
+
+    <div class="cipher-box">
+        <h2>Vigenère Cipher</h2>
+        <div class="input-group">
+            <input type="text" id="vigenere-input" placeholder="Enter text">
+            <input type="text" id="vigenere-key" placeholder="Enter key">
+            <button onclick="vigenereEncrypt()">Encrypt</button>
+            <button onclick="vigenereDecrypt()">Decrypt</button>
+        </div>
+        <div class="output" id="vigenere-output"></div>
+    </div>
+
+    <div class="cipher-box">
+        <h2>MD5 Hash</h2>
+        <div class="input-group">
+            <input type="text" id="md5-input" placeholder="Enter text">
+            <button onclick="generateMD5()">Generate Hash</button>
+        </div>
+        <div class="output" id="md5-output"></div>
     </div>
 
     <div class="cipher-box">
@@ -178,6 +200,52 @@ function atbash() {
     document.getElementById('atbash-output').textContent = result;
 }
 
+function vigenereEncrypt() {
+    const input = document.getElementById('vigenere-input').value.toUpperCase();
+    const key = document.getElementById('vigenere-key').value.toUpperCase();
+    let result = '';
+    let keyIndex = 0;
+    
+    for (let i = 0; i < input.length; i++) {
+        if (input[i].match(/[A-Z]/)) {
+            const inputChar = input.charCodeAt(i) - 65;
+            const keyChar = key.charCodeAt(keyIndex % key.length) - 65;
+            result += String.fromCharCode(((inputChar + keyChar) % 26) + 65);
+            keyIndex++;
+        } else {
+            result += input[i];
+        }
+    }
+    
+    document.getElementById('vigenere-output').textContent = result;
+}
+
+function vigenereDecrypt() {
+    const input = document.getElementById('vigenere-input').value.toUpperCase();
+    const key = document.getElementById('vigenere-key').value.toUpperCase();
+    let result = '';
+    let keyIndex = 0;
+    
+    for (let i = 0; i < input.length; i++) {
+        if (input[i].match(/[A-Z]/)) {
+            const inputChar = input.charCodeAt(i) - 65;
+            const keyChar = key.charCodeAt(keyIndex % key.length) - 65;
+            result += String.fromCharCode(((inputChar - keyChar + 26) % 26) + 65);
+            keyIndex++;
+        } else {
+            result += input[i];
+        }
+    }
+    
+    document.getElementById('vigenere-output').textContent = result;
+}
+
+function generateMD5() {
+    const input = document.getElementById('md5-input').value;
+    const hash = CryptoJS.MD5(input).toString();
+    document.getElementById('md5-output').textContent = hash;
+}
+
 function base64Encode() {
     const input = document.getElementById('base64-input').value;
     const result = btoa(input);
@@ -194,7 +262,6 @@ function base64Decode() {
     }
 }
 
-// Example of more advanced JavaScript obfuscation techniques:
 const _0x4e8b=['log','Hello\x20World'];(function(_0x2d8f05,_0x4e8b1f){const _0x437912=function(_0x2dc3ee){while(--_0x2dc3ee){_0x2d8f05['push'](_0x2d8f05['shift']());}};_0x437912(++_0x4e8b1f);}(_0x4e8b,0x1d7));const _0x4379=function(_0x2d8f05,_0x4e8b1f){_0x2d8f05=_0x2d8f05-0x0;let _0x437912=_0x4e8b[_0x2d8f05];return _0x437912;};console[_0x4379('0x0')](_0x4379('0x1'));
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
