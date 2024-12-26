@@ -1,0 +1,201 @@
+<html><head><base href="/" ><title>Cipher Explorer</title><style>
+body {
+    font-family: 'Courier New', monospace;
+    background: #0a0a0a;
+    color: #33ff33;
+    padding: 20px;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.cipher-box {
+    background: #111;
+    border: 1px solid #33ff33;
+    border-radius: 5px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 10px rgba(51, 255, 51, 0.2);
+}
+
+.input-group {
+    margin: 15px 0;
+}
+
+input, button {
+    background: #222;
+    color: #33ff33;
+    border: 1px solid #33ff33;
+    padding: 5px 10px;
+    margin: 5px;
+    border-radius: 3px;
+}
+
+button {
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+button:hover {
+    background: #33ff33;
+    color: #000;
+}
+
+.output {
+    font-family: monospace;
+    padding: 10px;
+    background: #0c1f0c;
+    border-radius: 3px;
+    word-wrap: break-word;
+}
+
+h1 {
+    text-align: center;
+    text-shadow: 0 0 10px #33ff33;
+}
+
+h2 {
+    border-bottom: 1px solid #33ff33;
+    padding-bottom: 5px;
+}
+
+.glow {
+    animation: glow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    from {
+        text-shadow: 0 0 5px #33ff33;
+    }
+    to {
+        text-shadow: 0 0 20px #33ff33;
+    }
+}
+</style></head><body>
+<div class="container">
+    <h1 class="glow">Common Ciphers Explorer</h1>
+    
+    <div class="cipher-box">
+        <h2>Caesar Cipher</h2>
+        <div class="input-group">
+            <input type="text" id="caesar-input" placeholder="Enter text">
+            <input type="number" id="caesar-shift" placeholder="Shift (1-25)" min="1" max="25" value="3">
+            <button onclick="caesarCipher()">Encrypt</button>
+        </div>
+        <div class="output" id="caesar-output"></div>
+    </div>
+
+    <div class="cipher-box">
+        <h2>ROT13</h2>
+        <div class="input-group">
+            <input type="text" id="rot13-input" placeholder="Enter text">
+            <button onclick="rot13()">Encrypt/Decrypt</button>
+        </div>
+        <div class="output" id="rot13-output"></div>
+    </div>
+
+    <div class="cipher-box">
+        <h2>Atbash Cipher</h2>
+        <div class="input-group">
+            <input type="text" id="atbash-input" placeholder="Enter text">
+            <button onclick="atbash()">Encrypt/Decrypt</button>
+        </div>
+        <div class="output" id="atbash-output"></div>
+    </div>
+
+    <div class="cipher-box">
+        <h2>Base64</h2>
+        <div class="input-group">
+            <input type="text" id="base64-input" placeholder="Enter text">
+            <button onclick="base64Encode()">Encode</button>
+            <button onclick="base64Decode()">Decode</button>
+        </div>
+        <div class="output" id="base64-output"></div>
+    </div>
+
+    <div class="cipher-box">
+        <h2>JavaScript Obfuscation Example</h2>
+        <div class="output" id="obfuscation-example">
+            // Original code:
+            function hello() { alert("Hello World!"); }
+
+            // Obfuscated version:
+            eval(function(p,a,c,k,e,d){e=function(c){return c};if(!''.replace(/^/,String)){while(c--){d[c]=k[c]||c}k=[function(e){return d[e]}];e=function(){return'\\w+'};c=1};while(c--){if(k[c]){p=p.replace(new RegExp('\\b'+e(c)+'\\b','g'),k[c])}}return p}('2 1(){0("3 4!")}',5,5,'alert|hello|function|Hello|World'.split('|'),0,{}))
+        </div>
+    </div>
+</div>
+
+<script>
+function caesarCipher() {
+    const input = document.getElementById('caesar-input').value;
+    const shift = parseInt(document.getElementById('caesar-shift').value);
+    
+    const result = input.split('').map(char => {
+        if (char.match(/[a-z]/i)) {
+            const code = char.charCodeAt(0);
+            const isUpperCase = code >= 65 && code <= 90;
+            const base = isUpperCase ? 65 : 97;
+            return String.fromCharCode(((code - base + shift) % 26) + base);
+        }
+        return char;
+    }).join('');
+    
+    document.getElementById('caesar-output').textContent = result;
+}
+
+function rot13() {
+    const input = document.getElementById('rot13-input').value;
+    
+    const result = input.split('').map(char => {
+        if (char.match(/[a-z]/i)) {
+            const code = char.charCodeAt(0);
+            const isUpperCase = code >= 65 && code <= 90;
+            const base = isUpperCase ? 65 : 97;
+            return String.fromCharCode(((code - base + 13) % 26) + base);
+        }
+        return char;
+    }).join('');
+    
+    document.getElementById('rot13-output').textContent = result;
+}
+
+function atbash() {
+    const input = document.getElementById('atbash-input').value;
+    
+    const result = input.split('').map(char => {
+        if (char.match(/[a-z]/i)) {
+            const code = char.charCodeAt(0);
+            const isUpperCase = code >= 65 && code <= 90;
+            const base = isUpperCase ? 65 : 97;
+            return String.fromCharCode(base + (25 - (code - base)));
+        }
+        return char;
+    }).join('');
+    
+    document.getElementById('atbash-output').textContent = result;
+}
+
+function base64Encode() {
+    const input = document.getElementById('base64-input').value;
+    const result = btoa(input);
+    document.getElementById('base64-output').textContent = result;
+}
+
+function base64Decode() {
+    try {
+        const input = document.getElementById('base64-input').value;
+        const result = atob(input);
+        document.getElementById('base64-output').textContent = result;
+    } catch(e) {
+        document.getElementById('base64-output').textContent = "Invalid Base64 input";
+    }
+}
+
+// Example of more advanced JavaScript obfuscation techniques:
+const _0x4e8b=['log','Hello\x20World'];(function(_0x2d8f05,_0x4e8b1f){const _0x437912=function(_0x2dc3ee){while(--_0x2dc3ee){_0x2d8f05['push'](_0x2d8f05['shift']());}};_0x437912(++_0x4e8b1f);}(_0x4e8b,0x1d7));const _0x4379=function(_0x2d8f05,_0x4e8b1f){_0x2d8f05=_0x2d8f05-0x0;let _0x437912=_0x4e8b[_0x2d8f05];return _0x437912;};console[_0x4379('0x0')](_0x4379('0x1'));
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body></html>
