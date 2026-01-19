@@ -143,14 +143,15 @@ h2 {
 <script>
 function caesarEncode() {
     const input = document.getElementById('caesar-input').value;
-    const shift = parseInt(document.getElementById('caesar-shift').value);
+    const shift = parseInt(document.getElementById('caesar-shift').value) || 0;
     
     const result = input.split('').map(char => {
         if (char.match(/[a-z]/i)) {
             const code = char.charCodeAt(0);
             const isUpperCase = code >= 65 && code <= 90;
             const base = isUpperCase ? 65 : 97;
-            return String.fromCharCode(((code - base + shift) % 26) + base);
+            // Robust modulo calculation to handle negative or large shifts
+            return String.fromCharCode((((code - base + shift) % 26) + 26) % 26 + base);
         }
         return char;
     }).join('');
@@ -160,14 +161,15 @@ function caesarEncode() {
 
 function caesarDecode() {
     const input = document.getElementById('caesar-input').value;
-    const shift = parseInt(document.getElementById('caesar-shift').value);
+    const shift = parseInt(document.getElementById('caesar-shift').value) || 0;
     
     const result = input.split('').map(char => {
         if (char.match(/[a-z]/i)) {
             const code = char.charCodeAt(0);
             const isUpperCase = code >= 65 && code <= 90;
             const base = isUpperCase ? 65 : 97;
-            return String.fromCharCode(((code - base - shift + 26) % 26) + base);
+            // Robust modulo calculation
+            return String.fromCharCode((((code - base - shift) % 26) + 26) % 26 + base);
         }
         return char;
     }).join('');
@@ -208,19 +210,32 @@ function atbash() {
 }
 
 function vigenereEncrypt() {
-    const input = document.getElementById('vigenere-input').value.toUpperCase();
-    const key = document.getElementById('vigenere-key').value.toUpperCase();
+    const input = document.getElementById('vigenere-input').value;
+    // Sanitize key to only A-Z
+    const key = document.getElementById('vigenere-key').value.toUpperCase().replace(/[^A-Z]/g, '');
+    
+    if (key.length === 0) {
+        document.getElementById('vigenere-output').textContent = "Please enter a valid text key (A-Z)";
+        return;
+    }
+
     let result = '';
     let keyIndex = 0;
     
     for (let i = 0; i < input.length; i++) {
-        if (input[i].match(/[A-Z]/)) {
-            const inputChar = input.charCodeAt(i) - 65;
-            const keyChar = key.charCodeAt(keyIndex % key.length) - 65;
-            result += String.fromCharCode(((inputChar + keyChar) % 26) + 65);
+        const char = input[i];
+        if (char.match(/[a-z]/i)) {
+            const code = char.charCodeAt(0);
+            const isUpperCase = code >= 65 && code <= 90;
+            const base = isUpperCase ? 65 : 97;
+            const inputVal = code - base;
+            
+            const keyShift = key.charCodeAt(keyIndex % key.length) - 65;
+            
+            result += String.fromCharCode(((inputVal + keyShift) % 26) + base);
             keyIndex++;
         } else {
-            result += input[i];
+            result += char;
         }
     }
     
@@ -228,19 +243,32 @@ function vigenereEncrypt() {
 }
 
 function vigenereDecrypt() {
-    const input = document.getElementById('vigenere-input').value.toUpperCase();
-    const key = document.getElementById('vigenere-key').value.toUpperCase();
+    const input = document.getElementById('vigenere-input').value;
+    const key = document.getElementById('vigenere-key').value.toUpperCase().replace(/[^A-Z]/g, '');
+    
+    if (key.length === 0) {
+        document.getElementById('vigenere-output').textContent = "Please enter a valid text key (A-Z)";
+        return;
+    }
+
     let result = '';
     let keyIndex = 0;
     
     for (let i = 0; i < input.length; i++) {
-        if (input[i].match(/[A-Z]/)) {
-            const inputChar = input.charCodeAt(i) - 65;
-            const keyChar = key.charCodeAt(keyIndex % key.length) - 65;
-            result += String.fromCharCode(((inputChar - keyChar + 26) % 26) + 65);
+        const char = input[i];
+        if (char.match(/[a-z]/i)) {
+            const code = char.charCodeAt(0);
+            const isUpperCase = code >= 65 && code <= 90;
+            const base = isUpperCase ? 65 : 97;
+            const inputVal = code - base;
+            
+            const keyShift = key.charCodeAt(keyIndex % key.length) - 65;
+            
+            // Handle negative result from subtraction correctly with modulo
+            result += String.fromCharCode((((inputVal - keyShift) % 26) + 26) % 26 + base);
             keyIndex++;
         } else {
-            result += input[i];
+            result += char;
         }
     }
     
@@ -255,17 +283,28 @@ function generateMD5() {
 
 function base64Encode() {
     const input = document.getElementById('base64-input').value;
-    const result = btoa(input);
-    document.getElementById('base64-output').textContent = result;
+    try {
+        // UTF-8 safe encoding
+        const result = btoa(encodeURIComponent(input).replace(/%([0-9A-F]{2})/g,
+            function toSolidBytes(match, p1) {
+                return String.fromCharCode('0x' + p1);
+        }));
+        document.getElementById('base64-output').textContent = result;
+    } catch(e) {
+        document.getElementById('base64-output').textContent = "Error encoding: " + e.message;
+    }
 }
 
 function base64Decode() {
     try {
         const input = document.getElementById('base64-input').value;
-        const result = atob(input);
+        // UTF-8 safe decoding
+        const result = decodeURIComponent(atob(input).split('').map(function(c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
         document.getElementById('base64-output').textContent = result;
     } catch(e) {
-        document.getElementById('base64-output').textContent = "Invalid Base64 input";
+        document.getElementById('base64-output').textContent = "Invalid Base64 input or issue with UTF-8 decoding";
     }
 }
 </script>
